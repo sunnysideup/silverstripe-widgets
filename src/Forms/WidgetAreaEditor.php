@@ -2,12 +2,12 @@
 
 namespace SilverStripe\Widgets\Forms;
 
+use SilverStripe\Model\List\ArrayList;
 use Exception;
 use SilverStripe\Core\ClassInfo;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Forms\FormField;
-use SilverStripe\ORM\ArrayList;
 use SilverStripe\ORM\DataObjectInterface;
 use SilverStripe\View\Requirements;
 use SilverStripe\Widgets\Model\Widget;
@@ -24,7 +24,7 @@ class WidgetAreaEditor extends FormField
      * @param array $widgetClasses
      * @param int $maxWidgets
      */
-    public function __construct($name, $widgetClasses = array(Widget::class), $maxWidgets = 0)
+    public function __construct($name, $widgetClasses = [Widget::class], $maxWidgets = 0)
     {
         $this->MaxWidgets = $maxWidgets;
         $this->widgetClasses = $widgetClasses;
@@ -37,7 +37,7 @@ class WidgetAreaEditor extends FormField
      *
      * @return string - HTML
      */
-    public function FieldHolder($properties = array())
+    public function FieldHolder($properties = [])
     {
         Requirements::css('silverstripe/widgets:client/dist/styles/WidgetAreaEditor.css');
         Requirements::javascript('silverstripe/widgets:client/dist/js/WidgetAreaEditor.js');
@@ -51,7 +51,7 @@ class WidgetAreaEditor extends FormField
      */
     public function AvailableWidgets()
     {
-        $widgets= new ArrayList();
+        $widgets= ArrayList::create();
 
         foreach ($this->widgetClasses as $widgetClass) {
             $classes = ClassInfo::subclassesFor($widgetClass);
@@ -103,6 +103,8 @@ class WidgetAreaEditor extends FormField
     /**
      *
      * @return int
+     * @deprecated FormField::Value() has been deprecated. It will be replaced by getFormattedValue() and getValue().
+     * See: https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api
      */
     public function Value()
     {
@@ -129,7 +131,7 @@ class WidgetAreaEditor extends FormField
 
         // store the field IDs and delete the missing fields
         // alternatively, we could delete all the fields and re add them
-        $missingWidgets = array();
+        $missingWidgets = [];
 
         if ($widgets) {
             foreach ($widgets as $existingWidget) {
@@ -154,8 +156,7 @@ class WidgetAreaEditor extends FormField
                 $widget = null;
                 if ($newWidgetID) {
                     // \"ParentID\" = '0' is for the new page
-                    $widget = Widget::get()
-                        ->filter('ParentID', array(0, $record->$name()->ID))
+                    $widget = Widget::get()->filter(['ParentID' => [0, $record->$name()->ID]])
                         ->byID($newWidgetID);
 
                     // check if we are updating an existing widget
@@ -191,7 +192,7 @@ class WidgetAreaEditor extends FormField
         }
 
         // remove the fields not saved
-        if ($missingWidgets) {
+        if ($missingWidgets !== []) {
             foreach ($missingWidgets as $removedWidget) {
                 if (isset($removedWidget) && is_numeric($removedWidget->ID)) {
                     $removedWidget->delete();

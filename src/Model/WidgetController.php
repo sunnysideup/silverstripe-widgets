@@ -35,9 +35,9 @@ class WidgetController extends Controller
     /**
      * @var array
      */
-    private static $allowed_actions = array(
+    private static $allowed_actions = [
         'editablesegment'
-    );
+    ];
 
     /**
      * @param Widget $widget
@@ -106,7 +106,7 @@ class WidgetController extends Controller
      */
     public function Content()
     {
-        return $this->renderWith(array_reverse(ClassInfo::ancestry(get_class($this->widget)) ?? []));
+        return $this->renderWith(array_reverse(ClassInfo::ancestry($this->widget::class) ?? []));
     }
 
     /**
@@ -140,9 +140,8 @@ class WidgetController extends Controller
         if (class_exists($className ?? '') && is_subclass_of($className, Widget::class)) {
             $obj = new $className();
             return $obj->EditableSegment();
-        } else {
-            user_error("Bad widget class: $className", E_USER_WARNING);
-            return "Bad widget class name given";
         }
+        user_error("Bad widget class: $className", E_USER_WARNING);
+        return "Bad widget class name given";
     }
 }

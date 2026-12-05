@@ -16,9 +16,9 @@ class WidgetContentControllerExtension extends Extension
      *
      * @var array
      */
-    private static $allowed_actions = array(
+    private static $allowed_actions = [
         'handleWidget'
-    );
+    ];
 
     /**
      * Handles widgets attached to a page through one or more {@link WidgetArea}
@@ -33,18 +33,18 @@ class WidgetContentControllerExtension extends Extension
      */
     public function handleWidget()
     {
-        $SQL_id = $this->owner->getRequest()->param('ID');
+        $SQL_id = $this->getOwner()->getRequest()->param('ID');
         if (!$SQL_id) {
             return false;
         }
         /** @var SiteTree $widgetOwner */
-        $widgetOwner = $this->owner->data();
+        $widgetOwner = $this->getOwner()->data();
         while ($widgetOwner->InheritSideBar && $widgetOwner->Parent()->exists()) {
             $widgetOwner = $widgetOwner->Parent();
         }
 
         // find WidgetArea relations
-        $widgetAreaRelations = array();
+        $widgetAreaRelations = [];
         $hasOnes = $widgetOwner->hasOne();
 
         if (!$hasOnes) {
