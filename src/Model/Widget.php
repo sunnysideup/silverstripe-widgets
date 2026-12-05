@@ -11,7 +11,6 @@ use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\HiddenField;
 use SilverStripe\Forms\TextField;
 use SilverStripe\ORM\DataObject;
-use SilverStripe\ORM\FieldType\DBHTMLText;
 use SilverStripe\Versioned\Versioned;
 use SilverStripe\View\SSViewer;
 
@@ -48,7 +47,7 @@ class Widget extends DataObject
         "Parent" => WidgetArea::class,
     ];
 
-    private static $default_sort = "\"Sort\"";
+    private static $default_sort = '"Sort"';
 
     /**
      * @var string
@@ -95,7 +94,7 @@ class Widget extends DataObject
      * Default way to render widget in templates.
      * @return string HTML
      */
-    public function forTemplate($holder = true)
+    public function forTemplate($holder = true): string
     {
         if ($holder) {
             return $this->WidgetHolder();
@@ -125,7 +124,7 @@ class Widget extends DataObject
      */
     public function getCMSTitle()
     {
-        return _t(__CLASS__ . '.CMSTITLE', $this->config()->get('cmsTitle'));
+        return _t(self::class . '.CMSTITLE', $this->config()->get('cmsTitle'));
     }
 
     /**
@@ -133,7 +132,7 @@ class Widget extends DataObject
      */
     public function getDescription()
     {
-        return _t(__CLASS__ . '.DESCRIPTION', $this->config()->get('description'));
+        return _t(self::class . '.DESCRIPTION', $this->config()->get('description'));
     }
 
     /**
@@ -159,10 +158,7 @@ class Widget extends DataObject
      */
     public function getCMSFields()
     {
-        $fields = new FieldList(
-            new TextField('Title', $this->fieldLabel('Title'), null, 255),
-            new CheckboxField('Enabled', $this->fieldLabel('Enabled'))
-        );
+        $fields = FieldList::create(TextField::create('Title', $this->fieldLabel('Title'), null, 255), CheckboxField::create('Enabled', $this->fieldLabel('Enabled')));
         $this->extend('updateCMSFields', $fields);
 
         return $fields;
@@ -174,7 +170,7 @@ class Widget extends DataObject
     public function CMSEditor()
     {
         $fields = $this->getCMSFields();
-        $outputFields = new FieldList();
+        $outputFields = FieldList::create();
 
         $this->FormID = $this->ID ?: uniqid();
         $outputFields->push(
@@ -208,7 +204,7 @@ class Widget extends DataObject
      */
     public function ClassName()
     {
-        return str_replace('\\', '_', get_class($this));
+        return str_replace('\\', '_', static::class);
     }
 
     /**
@@ -230,7 +226,7 @@ class Widget extends DataObject
             return $this->controller;
         }
 
-        foreach (array_reverse(ClassInfo::ancestry(get_class($this)) ?? []) as $widgetClass) {
+        foreach (array_reverse(ClassInfo::ancestry(static::class) ?? []) as $widgetClass) {
             $controllerClass = "{$widgetClass}Controller";
             if (class_exists($controllerClass ?? '')) {
                 break;
@@ -277,7 +273,7 @@ class Widget extends DataObject
         $this->write();
 
         // The field must be written to ensure a unique ID.
-        $this->Name = get_class($this) . $this->ID;
+        $this->Name = static::class . $this->ID;
         $this->write();
     }
 }
