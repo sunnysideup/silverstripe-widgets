@@ -2,11 +2,11 @@
 
 namespace SilverStripe\Widgets\Model;
 
+use SilverStripe\Model\List\ArrayList;
+use SilverStripe\Model\List\SS_List;
 use SilverStripe\Control\Controller;
-use SilverStripe\ORM\ArrayList;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\HasManyList;
-use SilverStripe\ORM\SS_List;
 use SilverStripe\Versioned\Versioned;
 
 /**
@@ -32,7 +32,7 @@ class WidgetArea extends DataObject
 
     private static $table_name = 'WidgetArea';
 
-    public $template = __CLASS__;
+    public $template = self::class;
 
     /**
      * Used in template instead of {@link Widgets()} to wrap each widget in its
@@ -43,7 +43,7 @@ class WidgetArea extends DataObject
      */
     public function WidgetControllers()
     {
-        $controllers = new ArrayList();
+        $controllers = ArrayList::create();
         $items = $this->ItemsToRender();
         if (!is_null($items)) {
             foreach ($items as $widget) {
@@ -72,13 +72,13 @@ class WidgetArea extends DataObject
      */
     public function ItemsToRender()
     {
-        return $this->Items()->filter('Enabled', 1);
+        return $this->Items()->filter(['Enabled' => 1]);
     }
 
     /**
      * @return string - HTML
      */
-    public function forTemplate()
+    public function forTemplate(): string
     {
         return $this->renderWith($this->template);
     }

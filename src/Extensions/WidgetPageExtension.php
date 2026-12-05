@@ -2,9 +2,9 @@
 
 namespace SilverStripe\Widgets\Extensions;
 
+use SilverStripe\Core\Extension;
 use SilverStripe\Forms\CheckboxField;
 use SilverStripe\Forms\FieldList;
-use SilverStripe\ORM\DataExtension;
 use SilverStripe\Widgets\Forms\WidgetAreaEditor;
 use SilverStripe\Widgets\Model\WidgetArea;
 
@@ -17,7 +17,7 @@ use SilverStripe\Widgets\Model\WidgetArea;
  * feel free to create your own relationships, naming conventions, etc.
  * without using this class.
  */
-class WidgetPageExtension extends DataExtension
+class WidgetPageExtension extends Extension
 {
     private static $db = [
         'InheritSideBar' => 'Boolean',
@@ -43,11 +43,11 @@ class WidgetPageExtension extends DataExtension
     {
         $fields->addFieldToTab(
             "Root.Widgets",
-            new CheckboxField("InheritSideBar", _t(__CLASS__ . '.INHERITSIDEBAR', 'Inherit Sidebar From Parent'))
+            CheckboxField::create("InheritSideBar", _t(self::class . '.INHERITSIDEBAR', 'Inherit Sidebar From Parent'))
         );
         $fields->addFieldToTab(
             "Root.Widgets",
-            new WidgetAreaEditor("SideBar")
+            WidgetAreaEditor::create("SideBar")
         );
     }
 
@@ -56,20 +56,20 @@ class WidgetPageExtension extends DataExtension
      */
     public function SideBarView()
     {
-        if ($this->owner->InheritSideBar
-            && ($parent = $this->owner->getParent())
-            && $parent->hasMethod('SideBarView')
-        ) {
+        if ($this->getOwner()->InheritSideBar
+            && ($parent = $this->getOwner()->getParent())
+            && $parent->hasMethod('SideBarView')) {
             return $parent->SideBarView();
-        } elseif ($this->owner->SideBar()->exists()) {
-            return $this->owner->SideBar();
+        }
+        if ($this->getOwner()->SideBar()->exists()) {
+            return $this->getOwner()->SideBar();
         }
     }
 
     public function onBeforeDuplicate($duplicatePage)
     {
-        if ($this->owner->hasField('SideBarID')) {
-            $sideBar = $this->owner->getComponent('SideBar');
+        if ($this->getOwner()->hasField('SideBarID')) {
+            $sideBar = $this->getOwner()->getComponent('SideBar');
             $duplicateWidgetArea = $sideBar->duplicate();
 
             foreach ($sideBar->Items() as $originalWidget) {
