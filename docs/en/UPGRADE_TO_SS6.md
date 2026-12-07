@@ -15,15 +15,6 @@
 
 **🚨 CRITICAL REVIEW REQUIRED: `phpunit/phpunit` is no longer required by this module, and `composer.json` was reformatted with 2-space indentation. Confirm your test tooling still installs the PHPUnit version you expect.**
 
-## Security: `WidgetController::editablesegment`
-
-⚠️ BREAKING CHANGE: The `editablesegment` action previously had no permission check and was publicly routable (`WidgetController//editablesegment/<Class>`). It now requires `CMS_ACCESS_CMSMain`.
-
-- Review any custom code, front-end calls or subclasses that call this action as a non-CMS user. They will now be denied.
-- If you override `$allowed_actions` in a `WidgetController` subclass, ensure you keep the permission restriction.
-
-**🚨 CRITICAL REVIEW REQUIRED: Audit your own `Widget`/controller subclasses for similar unprotected actions. On SS5 versions of this module, the endpoint was open to anonymous users.**
-
 ## API changes
 
 ### `WidgetAreaEditor::Value()` replaced by `getFormattedValue()`
